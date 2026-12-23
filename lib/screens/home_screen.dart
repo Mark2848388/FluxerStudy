@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.onOpenTutor});
+  final VoidCallback onOpenTutor;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -17,15 +19,19 @@ class HomeScreen extends StatelessWidget {
       Text('Продолжить обучение', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
       const SizedBox(height: 12),
       _ActionTile(icon: Icons.calculate_outlined, title: 'Математика', subtitle: 'Тренировка · 5 минут', onTap: () {}),
-      _ActionTile(icon: Icons.psychology_outlined, title: 'AI-наставник', subtitle: 'Помощник появится в следующих обновлениях', onTap: () {}),
+      _ActionTile(icon: Icons.psychology_outlined, title: 'AI-наставник', subtitle: 'Задай вопрос своему ИИ', onTap: onOpenTutor),
       const SizedBox(height: 20),
       Text('Твоя цель — не идеальность, а прогресс.', style: TextStyle(color: cs.onSurfaceVariant, fontStyle: FontStyle.italic)),
     ]);
   }
 }
+
 class _ActionTile extends StatelessWidget {
   const _ActionTile({required this.icon, required this.title, required this.subtitle, required this.onTap});
-  final IconData icon; final String title; final String subtitle; final VoidCallback onTap;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Card(child: ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), leading: CircleAvatar(child: Icon(icon)), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(subtitle), trailing: const Icon(Icons.chevron_right), onTap: onTap));
 }
