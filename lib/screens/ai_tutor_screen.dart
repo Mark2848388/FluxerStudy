@@ -1,10 +1,11 @@
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:markdown/markdown.dart' show ExtensionSet;
 import 'package:flutter/material.dart';
 import '../services/ai_tutor_service.dart';
 class AiTutorScreen extends StatefulWidget{const AiTutorScreen({super.key});@override State<AiTutorScreen> createState()=>_AiTutorScreenState();}
 class _AiTutorScreenState extends State<AiTutorScreen>{
  final service=AiTutorService();final input=TextEditingController();final scroll=ScrollController();final List<_Entry> messages=[];bool sending=false,checking=false;String? status;
- static const prompt='''Ты — FluxerStudy AI Tutor, доброжелательный школьный наставник. Отвечай по-русски, объясняй понятно и по шагам. Показывай формулы, ход решения и примеры. Используй Markdown: заголовки, списки, **выделения**, таблицы GitHub Markdown, короткие абзацы. Формулы записывай LaTeX в \[...\] или \(...\). Не показывай служебные символы без необходимости. Учитывай выбранный класс ученика, если он указан. Помогай готовиться к ВПР, ОГЭ и ЕГЭ. Не выдумывай факты и официальные ответы. Если данных мало, задай уточняющий вопрос.''';
+ static const prompt=r'''Ты — FluxerStudy AI Tutor, доброжелательный школьный наставник. Отвечай по-русски, объясняй понятно и по шагам. Показывай формулы, ход решения и примеры. Используй Markdown: заголовки, списки, **выделения**, таблицы GitHub Markdown, короткие абзацы. Формулы записывай LaTeX в \[...\] или \(...\). Не показывай служебные символы без необходимости. Учитывай выбранный класс ученика, если он указан. Помогай готовиться к ВПР, ОГЭ и ЕГЭ. Не выдумывай факты и официальные ответы. Если данных мало, задай уточняющий вопрос.''';
  @override void dispose(){input.dispose();scroll.dispose();super.dispose();}
  Future<void> check()async{setState(()=>checking=true);try{final s=await service.checkConnection();if(mounted)setState(()=>status=s);}catch(e){if(mounted)setState(()=>status=e.toString());}finally{if(mounted)setState(()=>checking=false);}}
  Future<void> send([String? preset])async{final t=(preset??input.text).trim();if(t.isEmpty||sending)return;input.clear();setState((){messages.add(_Entry(t,true));sending=true;});move();
@@ -24,8 +25,8 @@ class _Bubble extends StatelessWidget {
  const _Bubble({required this.entry});
  final _Entry entry;
  String _cleanMath(String source) {
-   var s = source.replaceAll(r'\\[', '').replaceAll(r'\\]', '').replaceAll(r'\\(', '').replaceAll(r'\\)', '');
-   s = s.replaceAll(r'\\times', '×').replaceAll(r'\\cdot', '·').replaceAll(r'\\div', '÷').replaceAll(r'\\neq', '≠').replaceAll(r'\\leq', '≤').replaceAll(r'\\geq', '≥').replaceAll(r'\\pi', 'π').replaceAll(r'\\sqrt', '√').replaceAll(r'\\rightarrow', '→').replaceAll(r'\\approx', '≈');
+   var s = source.replaceAll(r'\[', '').replaceAll(r'\]', '').replaceAll(r'\(', '').replaceAll(r'\)', '');
+   s = s.replaceAll(r'\times', '×').replaceAll(r'\cdot', '·').replaceAll(r'\div', '÷').replaceAll(r'\neq', '≠').replaceAll(r'\leq', '≤').replaceAll(r'\geq', '≥').replaceAll(r'\pi', 'π').replaceAll(r'\sqrt', '√').replaceAll(r'\rightarrow', '→').replaceAll(r'\approx', '≈');
    s = s.replaceAllMapped(RegExp(r'\^\{([^}]+)\}'), (m) => _sup(m[1]!));
    s = s.replaceAllMapped(RegExp(r'_\{([^}]+)\}'), (m) => '_${m[1]}');
    return s;
