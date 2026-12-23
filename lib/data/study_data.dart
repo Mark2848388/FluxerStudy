@@ -50,7 +50,7 @@ const studySubjects = <StudySubject>[
     ],questions:[
       StudyQuestion('Реши: x + 7 = 12',['x = 19','x = 5','x = 7','x = 4'],1,'Вычитаем 7 из обеих частей: x = 12 − 7 = 5.'),
       StudyQuestion('Реши: 3x = 21',['x = 6','x = 7','x = 18','x = 24'],1,'Делим обе части на 3: x = 7.'),
-      StudyQuestion('Реши: 2x + 4 = 10',['x = 2','x = 3','x = 7','x = 5'],0,'2x = 10 − 4 = 6, значит x = 3. Wait: правильный ответ x=3.')
+      StudyQuestion('Реши: 2x + 4 = 10',['x = 2','x = 3','x = 7','x = 5'],1,'2x = 10 − 4 = 6, значит x = 3.')
     ]),
   ]),
   StudySubject(id:'russian', title:'Русский язык', subtitle:'Орфография и грамматика', icon:Icons.translate, lessons:[
