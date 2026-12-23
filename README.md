@@ -3,8 +3,13 @@
 **Study smarter. Go further.**  
 An Android learning app by **ORVYN Labs**.
 
-## Current version
-The first Flutter foundation includes a home dashboard, subject catalogue, local practice quiz, profile screen, and light/dark theme switching.
+## Version 1.1 — AI Tutor
+- Dedicated AI tutor screen and chat interface.
+- Connected to the user's Vektor Cloud 5 Cloudflare Worker.
+- OpenAI-compatible `POST /chat/completions` request format.
+- Uses `openai/gpt-oss-120b`; the Worker keeps provider keys server-side.
+- Conversation context is kept in memory for the current app session.
+- Clear loading and error states. The Worker currently forces non-streaming responses.
 
 ## Build
 GitHub Actions generates the Android platform scaffolding, runs analysis and widget tests, builds a release APK, and uploads it as an artifact.
@@ -18,10 +23,10 @@ flutter test
 flutter build apk --release
 ```
 
-## Roadmap
-- Real curriculum-aligned subject content and ВПР/ОГЭ/ЕГЭ practice.
+## Next milestones
+- Curriculum-aligned subject content and ВПР/ОГЭ/ЕГЭ practice.
+- Image and document input for the tutor.
 - Accounts and cloud progress sync.
-- AI tutor integration after the learning flows and backend are ready.
-- OCR and voice features in later stages.
+- Voice conversations and OCR.
 
-No feature is presented as AI-powered until its backend is connected and tested.
+No provider API keys are stored in the Android application.
