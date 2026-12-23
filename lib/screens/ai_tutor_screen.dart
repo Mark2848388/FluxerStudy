@@ -1,9 +1,10 @@
+import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter/material.dart';
 import '../services/ai_tutor_service.dart';
 class AiTutorScreen extends StatefulWidget{const AiTutorScreen({super.key});@override State<AiTutorScreen> createState()=>_AiTutorScreenState();}
 class _AiTutorScreenState extends State<AiTutorScreen>{
  final service=AiTutorService();final input=TextEditingController();final scroll=ScrollController();final List<_Entry> messages=[];bool sending=false,checking=false;String? status;
- static const prompt='''Ты — FluxerStudy AI Tutor, доброжелательный школьный наставник. Отвечай по-русски, объясняй понятно и по шагам. Показывай формулы, ход решения и примеры. Учитывай уровень 8 класса, если ученик не указал другой. Помогай готовиться к ВПР, ОГЭ и ЕГЭ. Не выдумывай факты и официальные ответы. Если данных мало, задай уточняющий вопрос.''';
+ static const prompt='''Ты — FluxerStudy AI Tutor, доброжелательный школьный наставник. Отвечай по-русски, объясняй понятно и по шагам. Показывай формулы, ход решения и примеры. Используй Markdown: заголовки, списки, **выделения**, таблицы GitHub Markdown, короткие абзацы. Формулы записывай LaTeX в \[...\] или \(...\). Не показывай служебные символы без необходимости. Учитывай выбранный класс ученика, если он указан. Помогай готовиться к ВПР, ОГЭ и ЕГЭ. Не выдумывай факты и официальные ответы. Если данных мало, задай уточняющий вопрос.''';
  @override void dispose(){input.dispose();scroll.dispose();super.dispose();}
  Future<void> check()async{setState(()=>checking=true);try{final s=await service.checkConnection();if(mounted)setState(()=>status=s);}catch(e){if(mounted)setState(()=>status=e.toString());}finally{if(mounted)setState(()=>checking=false);}}
  Future<void> send([String? preset])async{final t=(preset??input.text).trim();if(t.isEmpty||sending)return;input.clear();setState((){messages.add(_Entry(t,true));sending=true;});move();
@@ -19,5 +20,62 @@ class _AiTutorScreenState extends State<AiTutorScreen>{
  ]);}
 }
 class _Welcome extends StatelessWidget{const _Welcome({required this.onTap});final ValueChanged<String> onTap;@override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(20),children:[const Icon(Icons.school,size:48),const SizedBox(height:12),Text('Давай разберёмся вместе',textAlign:TextAlign.center,style:Theme.of(context).textTheme.headlineSmall),const SizedBox(height:8),const Text('Сначала нажми на облако вверху, чтобы проверить Worker.',textAlign:TextAlign.center),const SizedBox(height:18),... [('Объясни тему','Объясни квадратные уравнения простыми словами.'),('Помоги с задачей','Помоги решить задачу по математике пошагово.'),('Подготовка к ОГЭ','Составь короткую тренировку к ОГЭ по математике.'),('Английский','Потренируй со мной простой диалог на английском.')].map((p)=>Card(child:ListTile(title:Text(p.$1),trailing:const Icon(Icons.chevron_right),onTap:()=>onTap(p.$2))))]);}
-class _Bubble extends StatelessWidget{const _Bubble({required this.entry});final _Entry entry;@override Widget build(BuildContext context){final c=Theme.of(context).colorScheme;return Align(alignment:entry.user?Alignment.centerRight:Alignment.centerLeft,child:Container(constraints:BoxConstraints(maxWidth:MediaQuery.sizeOf(context).width*.84),margin:const EdgeInsets.symmetric(vertical:5),padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:entry.error?c.errorContainer:entry.user?c.primaryContainer:c.surfaceContainerHighest,borderRadius:BorderRadius.circular(18)),child:SelectableText(entry.text,style:TextStyle(color:entry.error?c.onErrorContainer:entry.user?c.onPrimaryContainer:c.onSurface,height:1.4))));}}
+class _Bubble extends StatelessWidget {
+ const _Bubble({required this.entry});
+ final _Entry entry;
+ String _cleanMath(String source) {
+   var s = source.replaceAll(r'\\[', '').replaceAll(r'\\]', '').replaceAll(r'\\(', '').replaceAll(r'\\)', '');
+   s = s.replaceAll(r'\\times', '×').replaceAll(r'\\cdot', '·').replaceAll(r'\\div', '÷').replaceAll(r'\\neq', '≠').replaceAll(r'\\leq', '≤').replaceAll(r'\\geq', '≥').replaceAll(r'\\pi', 'π').replaceAll(r'\\sqrt', '√').replaceAll(r'\\rightarrow', '→').replaceAll(r'\\approx', '≈');
+   s = s.replaceAllMapped(RegExp(r'\^\{([^}]+)\}'), (m) => _sup(m[1]!));
+   s = s.replaceAllMapped(RegExp(r'_\{([^}]+)\}'), (m) => '_${m[1]}');
+   return s;
+ }
+ String _sup(String v) {
+   const map = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','n':'ⁿ'};
+   return v.split('').map((x) => map[x] ?? x).join();
+ }
+ @override Widget build(BuildContext context) {
+   final c = Theme.of(context).colorScheme;
+   final color = entry.error ? c.onErrorContainer : entry.user ? c.onPrimaryContainer : c.onSurface;
+   final content = _cleanMath(entry.text);
+   return Align(
+     alignment: entry.user ? Alignment.centerRight : Alignment.centerLeft,
+     child: Container(
+       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .90),
+       margin: const EdgeInsets.symmetric(vertical: 6),
+       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+       decoration: BoxDecoration(
+         color: entry.error ? c.errorContainer : entry.user ? c.primaryContainer : c.surfaceContainerHighest,
+         borderRadius: BorderRadius.only(
+           topLeft: const Radius.circular(20), topRight: const Radius.circular(20),
+           bottomLeft: Radius.circular(entry.user ? 20 : 5), bottomRight: Radius.circular(entry.user ? 5 : 20),
+         ),
+       ),
+       child: entry.user || entry.error
+         ? SelectableText(content, style: TextStyle(color: color, height: 1.5, fontSize: 15))
+         : MarkdownBody(
+             data: content,
+             selectable: true,
+             extensionSet: ExtensionSet.gitHubWeb,
+             styleSheet: MarkdownStyleSheet(
+               p: TextStyle(color: color, height: 1.55, fontSize: 15),
+               h1: TextStyle(color: color, fontSize: 21, fontWeight: FontWeight.w800),
+               h2: TextStyle(color: color, fontSize: 19, fontWeight: FontWeight.w700),
+               h3: TextStyle(color: color, fontSize: 17, fontWeight: FontWeight.w700),
+               strong: TextStyle(color: color, fontWeight: FontWeight.w800),
+               em: TextStyle(color: color, fontStyle: FontStyle.italic),
+               code: TextStyle(color: c.tertiary, backgroundColor: c.surface, fontFamily: 'monospace'),
+               codeblockDecoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12)),
+               blockquoteDecoration: BoxDecoration(color: c.surface, border: Border(left: BorderSide(color: c.primary, width: 3))),
+               tableHead: TextStyle(color: color, fontWeight: FontWeight.w800),
+               tableBody: TextStyle(color: color, height: 1.4),
+               tableBorder: TableBorder.all(color: c.outlineVariant, borderRadius: BorderRadius.circular(8)),
+               tableCellsPadding: const EdgeInsets.all(9),
+               horizontalRuleDecoration: BoxDecoration(border: Border(top: BorderSide(color: c.outlineVariant))),
+             ),
+           ),
+     ),
+   );
+ }
+}
 class _Entry{const _Entry(this.text,this.user,[this.error=false]);final String text;final bool user,error;}
