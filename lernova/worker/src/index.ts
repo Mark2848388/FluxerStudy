@@ -149,10 +149,11 @@ export default {
             return json(openAiResponse(answer, GROQ_MODEL, "groq"), 200, cors, { "X-Lernova-Provider": "groq" });
           }
           // A malformed successful response is treated as temporary and may fail over.
-        } else if (![408, 429, 500, 502, 503, 504].includes(response.status)) {
+        } else if ([400, 413, 422].includes(response.status)) {
           const detail = (await response.text()).slice(0, 400);
-          return json({ error: { message: `Groq отклонил запрос (HTTP ${response.status}). ${detail}` } }, 502, cors);
+          return json({ error: { message: `Groq отклонил формат запроса (HTTP ${response.status}). ${detail}` } }, 400, cors);
         }
+        // All other provider-side failures (including quota/auth/model errors) try Gemini. No paid provider is ever added.
       } catch {
         // Network timeout or temporary provider failure: try the free Gemini route.
       }
