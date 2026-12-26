@@ -12,7 +12,7 @@ const MAX_BODY_BYTES = 48_000;
 const MAX_MESSAGES = 30;
 const MAX_OUTPUT_TOKENS = 1800;
 
-function corsHeaders(request: Request, env: Env): HeadersInit {
+function corsHeaders(request: Request, env: Env): Record<string, string> {
   const origin = request.headers.get("Origin");
   const allowed = (env.ALLOWED_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173")
     .split(",").map((v) => v.trim()).filter(Boolean);
@@ -26,7 +26,7 @@ function corsHeaders(request: Request, env: Env): HeadersInit {
   };
 }
 
-function json(data: unknown, status: number, cors: HeadersInit, extra: HeadersInit = {}) {
+function json(data: unknown, status: number, cors: Record<string, string>, extra: Record<string, string> = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: { "Content-Type": "application/json; charset=utf-8", ...cors, ...extra },
