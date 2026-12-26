@@ -1,0 +1,11 @@
+name = "lernova-ai"
+main = "src/index.ts"
+compatibility_date = "2026-12-26"
+
+[vars]
+# Replace with the exact production site origin before deployment.
+ALLOWED_ORIGINS = "http://localhost:5173"
+
+# Add secrets with: npx wrangler secret put GROQ_API_KEY
+# and: npx wrangler secret put GEMINI_API_KEY
+# Never commit real API keys.
