@@ -5,7 +5,7 @@ A Cloudflare Worker that exposes an OpenAI-compatible chat endpoint and uses exa
 1. Groq Free as primary: `openai/gpt-oss-120b`.
 2. Gemini API Free as fallback: `gemini-3.8-flash`.
 
-There is no OpenAI, paid Groq, paid Gemini, or arbitrary model/provider route in this code. The client cannot choose a model. Failover is attempted for timeouts, HTTP 408/429 and transient 5xx responses. Authentication/configuration errors do not silently trigger another provider. If both free routes fail, the Worker returns HTTP 503; it never upgrades, purchases credits, or switches to a paid endpoint.
+There is no OpenAI, paid Groq, paid Gemini, or arbitrary model/provider route in this code. The client cannot choose a model. Failover is attempted for timeouts and provider-side failures (including quota, auth, model, 429 and 5xx errors). Invalid client payloads are returned directly. If both free routes fail, the Worker returns HTTP 503; it never upgrades, purchases credits, or switches to a paid endpoint.
 
 ## Configure free-only provider projects
 
